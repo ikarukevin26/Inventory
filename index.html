@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inventory App</title>
+<style>
+  body { font-family: Arial; padding: 30px; background: #f4f4f4; margin:0; }
+  h1 { text-align: center; margin: 0 0 10px 0; font-size: 28px; }
+
+  /* Menu */
+  #menu {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: #333;
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 1001;
+  }
+  #menu button {
+    margin: 3px;
+    padding: 6px 12px;
+    font-size: 14px;
+    color: #fff;
+    background-color: #555;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #menu button:hover { background-color: #777; }
+
+  /* Top container (scrolls with page) */
+  #top-container {
+    background: #f4f4f4;
+    padding: 15px;
+    border-bottom: 1px solid #ccc;
+    margin-top: 60px; /* give space for fixed menu */
+  }
+
+  /* Input group */
+  .input-group { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; }
+  .input-field { display: flex; align-items: center; gap: 5px; }
+  .input-field label { font-weight: bold; white-space: nowrap; }
+  .input-field input { flex: 1; padding: 6px 8px; font-size: 14px; }
+
+  /* Table styling */
+  table { width: 100%; margin-top: 20px; border-collapse: collapse; background: #fff; }
+  th, td { padding: 8px; border: 1px solid #ddd; text-align: center; cursor: pointer; }
+  tr.selected { background-color: #d3f4ff; }
+  img.item-img { height: 100px; width: auto; object-fit: contain; }
+
+  /* Image preview */
+  .image-container { display: flex; justify-content: center; margin: 10px 0; }
+  #imagePreview { height: 200px; width: auto; object-fit: contain; }
+
+  /* Buttons */
+  .action-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+  .action-btn { margin: 3px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .add-btn { background-color: #2196F3; color: #fff; border: none; border-radius: 5px; }
+  .update-btn { background-color: #4CAF50; color: #fff; border: none; border-radius: 5px; }
+  .delete-btn { background-color: #f0483c; color: #fff; border: none; border-radius: 5px; }
+
+  /* Search box */
+  #searchBox { width: 50%; padding: 6px; font-size: 14px; margin: 10px auto; display: block; }
+</style>
+</head>
+<body>
+
+<!-- Menu -->
+<div id="menu">
+  <button onclick="alert('Home clicked')">Home</button>
+  <button onclick="alert('Add Item clicked')">Add Item</button>
+  <button onclick="alert('Reports clicked')">Reports</button>
+</div>
+
+<!-- Top Container (scrolls with page) -->
+<div id="top-container">
+  <h1>InventoryTest App</h1>
+
+  <!-- Search Box -->
+  <input type="text" id="searchBox" placeholder="Search by Brand, Item Name, or Price (Yen)">
+
+  <!-- Input Fields -->
+  <div class="input-group">
+    <div class="input-field"><label for="Barcode">Barcode</label><input type="text" id="Barcode"></div>
+    <div class="input-field"><label for="Apparel">Apparel</label><input type="text" id="Apparel"></div>
+    <div class="input-field"><label for="Brand">Brand</label><input type="text" id="Brand"></div>
+    <div class="input-field"><label for="ItemName">Item Name</label><input type="text" id="ItemName"></div>
+    <div class="input-field"><label for="Itemcost">Cost</label><input type="text" id="Itemcost"></div>
+    <div class="input-field"><label for="ItemcostYen">Cost Yen</label><input type="text" id="ItemcostYen"></div>
+    <div class="input-field"><label for="Size">Size</label><input type="text" id="Size"></div>
+    <div class="input-field"><label for="Quantity">Quantity</label><input type="number" id="Quantity"></div>
+    <div class="input-field"><label for="Note">Note</label><input type="text" id="Note"></div>
+    <div class="input-field"><label for="Date">Date</label><input type="date" id="Date"></div>
+    <div class="input-field"><label for="Itemrank">Item Rank</label><input type="text" id="Itemrank"></div>
+    <div class="input-field"><label for="Material">Material</label><input type="text" id="Material"></div>
+    <div class="input-field"><label for="Hardware">Hardware</label><input type="text" id="Hardware"></div>
+    <div class="input-field"><label for="Stamp">Stamp</label><input type="text" id="Stamp"></div>
+    <div class="input-field"><label for="auction">Auction</label><input type="text" id="auction"></div>
+    <div class="input-field"><label for="Color">Color</label><input type="text" id="Color"></div>
+    <div class="input-field"><label for="Image">Image URL</label><input type="text" id="Image"></div>
+  </div>
+
+  <!-- Image Preview -->
+  <div class="image-container">
+    <img id="imagePreview" style="display:none;" alt="Image Preview">
+  </div>
+
+  <!-- Buttons -->
+  <div class="action-buttons">
+    <button class="add-btn action-btn" onclick="addItem()">Add Item</button>
+    <button class="update-btn action-btn" onclick="updateItem()" id="update-btn" disabled>Update Item</button>
+    <button class="delete-btn action-btn" onclick="deleteItem()" id="delete-btn" disabled>Delete Item</button>
+  </div>
+</div>
+
+<!-- Inventory Table -->
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>Barcode</th><th>Apparel</th><th>Brand</th><th>Item Name</th><th>Image</th>
+      <th>Cost</th><th>Cost Yen</th><th>Size</th><th>Quantity</th>
+      <th>Note</th><th>Date</th><th>Item Rank</th><th>Material</th><th>Hardware</th>
+      <th>Stamp</th><th>Auction</th><th>Color</th>
+    </tr>
+  </thead>
+  <tbody id="inventory-list"></tbody>
+</table>
+
+<script>
+const API_URL = 'http://localhost:3000';
+const inventoryList = document.getElementById('inventory-list');
+let selectedItemId = null;
+const fields = ["Barcode","Apparel","Brand","ItemName","Size","Quantity","Itemcost","Note","Date","Itemrank","Material","Hardware","Stamp","auction","ItemcostYen","Color","Image"];
+
+// Fetch and display items
+async function fetchItems() {
+  try {
+    const res = await fetch(`${API_URL}/items`);
+    if (!res.ok) throw new Error('Failed to fetch items');
+    const items = await res.json();
+    inventoryList.innerHTML = '';
+
+    items.forEach(item => {
+      if (Number(item.Quantity) < 1) return; // only Quantity >= 1
+
+      const tr = document.createElement('tr');
+      tr.dataset.id = item.Inventoryid;
+      fields.forEach(f => tr.dataset[f] = item[f]);
+
+      tr.innerHTML = `
+        <td>${item.Inventoryid}</td>
+        <td>${item.Barcode}</td>
+        <td>${item.Apparel}</td>
+        <td>${item.Brand}</td>
+        <td>${item.ItemName}</td>
+        <td>${item.Image && item.Image.trim() ? `<img src="${item.Image.trim()}" class="item-img" alt="Item Image" crossorigin="anonymous">` : 'No Image'}</td>
+        <td>₱${Number(item.Itemcost).toLocaleString()}</td>
+        <td>¥${Number(item.ItemcostYen).toLocaleString()}</td>
+        <td>${item.Size}</td>
+        <td>${item.Quantity}</td>
+        <td>${item.Note}</td>
+        <td>${item.Date}</td>
+        <td>${item.Itemrank}</td>
+        <td>${item.Material}</td>
+        <td>${item.Hardware}</td>
+        <td>${item.Stamp}</td>
+        <td>${item.auction}</td>
+        <td>${item.Color}</td>
+      `;
+      tr.addEventListener('click', () => selectItem(tr));
+      inventoryList.appendChild(tr);
+    });
+  } catch (err) { console.error(err); alert('Cannot fetch items.'); }
+}
+
+// Select an item
+function selectItem(tr) {
+  document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+  tr.classList.add('selected');
+  selectedItemId = tr.dataset.id;
+
+  fields.forEach(f => {
+    let val = tr.dataset[f];
+    if(f==='Itemcost'||f==='ItemcostYen') val = parseFloat(val).toLocaleString();
+    document.getElementById(f).value = val || '';
+  });
+
+  document.getElementById('update-btn').disabled = false;
+  document.getElementById('delete-btn').disabled = false;
+  updateImagePreview();
+}
+
+// Add/Update/Delete functions
+async function sendItem(method) {
+  if(method==='PUT' && !selectedItemId) return alert('Select an item first');
+  const data = {};
+  fields.forEach(f => {
+    let val = document.getElementById(f).value;
+    if(f==='Itemcost'||f==='ItemcostYen') val = val.replace(/,/g,'');
+    data[f] = val;
+  });
+  const url = method==='POST' ? `${API_URL}/items` : `${API_URL}/items/${selectedItemId}`;
+  try {
+    const res = await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(!res.ok) throw new Error('Failed');
+    fields.forEach(f => document.getElementById(f).value = '');
+    selectedItemId = null;
+    document.getElementById('update-btn').disabled = true;
+    document.getElementById('delete-btn').disabled = true;
+    updateImagePreview();
+    fetchItems();
+  } catch(err) { console.error(err); alert('Operation failed'); }
+}
+async function addItem(){await sendItem('POST');}
+async function updateItem(){await sendItem('PUT');}
+async function deleteItem(){
+  if(!selectedItemId) return alert('Select an item first');
+  if(!confirm('Are you sure?')) return;
+  try {
+    const res = await fetch(`${API_URL}/items/${selectedItemId}`,{method:'DELETE'});
+    if(!res.ok) throw new Error('Failed');
+    fields.forEach(f => document.getElementById(f).value = '');
+    selectedItemId = null;
+    document.getElementById('update-btn').disabled = true;
+    document.getElementById('delete-btn').disabled = true;
+    updateImagePreview();
+    fetchItems();
+  } catch(err) { console.error(err); alert('Failed to delete'); }
+}
+
+// Image Preview
+const imagesInput = document.getElementById('Image');
+const imagePreview = document.getElementById('imagePreview');
+function updateImagePreview(){
+  const url = imagesInput.value.trim();
+  if(url){imagePreview.src = url; imagePreview.style.display='block';}
+  else{imagePreview.src=''; imagePreview.style.display='none';}
+}
+imagesInput.addEventListener('input', updateImagePreview);
+
+// Search functionality
+const searchBox = document.getElementById('searchBox');
+searchBox.addEventListener('input', () => {
+  const query = searchBox.value.toLowerCase().trim();
+  const keywords = query.split(/\s+/);
+  document.querySelectorAll('#inventory-list tr').forEach(tr => {
+    const brand = tr.dataset.Brand?.toLowerCase() || '';
+    const itemName = tr.dataset.ItemName?.toLowerCase() || '';
+    const costYen = tr.dataset.ItemcostYen?.toLowerCase() || '';
+    const matches = keywords.every(kw => brand.includes(kw) || itemName.includes(kw) || costYen.includes(kw));
+    tr.style.display = matches ? '' : 'none';
+  });
+});
+
+// Load items
+fetchItems();
+</script>
+
+</body>
+</html>
